@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Électricité — Formules interactives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --surface2: #f2f1ed;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text2: #5a5a56;
+    --text3: #9a9a94;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --blue: #185FA5; --blue-light: #E6F1FB; --blue-dark: #0C447C;
+    --green: #3B6D11; --green-light: #EAF3DE; --green-dark: #27500A;
+    --red: #993C1D; --red-light: #FAECE7; --red-dark: #712B13;
+    --amber: #854F0B; --amber-light: #FAEEDA; --amber-dark: #633806;
+    --purple: #534AB7; --purple-light: #EEEDFE; --purple-dark: #3C3489;
+    --teal: #0F6E56; --teal-light: #E1F5EE; --teal-dark: #085041;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #181816;
+      --surface: #222220;
+      --surface2: #2a2a28;
+      --border: rgba(255,255,255,0.10);
+      --border2: rgba(255,255,255,0.18);
+      --text: #f0f0ec;
+      --text2: #a0a09a;
+      --text3: #606060;
+      --blue: #5BA4E8; --blue-light: #0e2d4a; --blue-dark: #B5D4F4;
+      --green: #7DC447; --green-light: #1a2d0a; --green-dark: #C0DD97;
+      --red: #E07050; --red-light: #3a1a0c; --red-dark: #F0997B;
+      --amber: #E09030; --amber-light: #2a1a04; --amber-dark: #FAC775;
+      --purple: #9088E8; --purple-light: #1e1a40; --purple-dark: #CECBF6;
+      --teal: #30B88A; --teal-light: #062820; --teal-dark: #5DCAA5;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+  }
+  header {
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border2);
+    padding-bottom: 1.25rem;
+  }
+  header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  header p {
+    font-size: 14px;
+    color: var(--text2);
+    margin-top: .3rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .card-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 520px) { .two-col { grid-template-columns: 1fr; } }
+  .formula-area { display: flex; flex-direction: column; gap: .75rem; }
+  .main-formula {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-height: 52px;
+  }
+  .var-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 16px;
+    border-radius: var(--radius-sm);
+    border: 2px solid;
+    font-size: 20px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    background: transparent;
+    transition: transform .15s, background .15s, box-shadow .15s;
+    min-width: 52px;
+    line-height: 1;
+  }
+  .var-btn:hover { transform: scale(1.07); }
+  .var-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .var-btn.active { transform: scale(1.1); }
+  .op {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text2);
+    padding: 0 4px;
+    align-self: center;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    vertical-align: middle;
+  }
+  .frac-line {
+    width: 100%;
+    height: 1.5px;
+    background: var(--text);
+    display: block;
+    margin: 2px 0;
+  }
+  .units-row {
+    display: flex;
+    gap: .4rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .badge {
+    font-size: 11.5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--text3);
+    text-align: center;
+  }
+  .reveal-box {
+    background: var(--surface2);
+    border-left: 3px solid;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: .75rem 1rem;
+    display: none;
+    animation: slideIn .18s ease;
+  }
+  .reveal-box.visible { display: block; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .reveal-formula { font-size: 22px; font-weight: 600; margin: .25rem 0; }
+  .reveal-label { font-size: 13px; color: var(--text2); }
+  .schema-wrap { display: flex; justify-content: center; margin: 1rem 0 .25rem; }
+  .sub-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: .75rem 1rem;
+  }
+  .sub-label { font-size: 12px; color: var(--text2); margin-bottom: .3rem; }
+  .tri-label { font-size: 12px; color: var(--text3); text-align: center; margin-bottom: .4rem; }
+  .info-box {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: .65rem 1rem;
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: .75rem;
+    border: 1px solid var(--border);
+  }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <h1>⚡ Électricité — Formules interactives</h1>
+    <p>Clique sur une variable pour isoler sa formule · Light/dark automatique</p>
+  </header>
+
+  <!-- LOI D'OHM -->
+  <div class="card">
+    <div class="card-title"><i class="ti ti-bolt" aria-hidden="true"></i> Loi d'Ohm</div>
+    <div class="two-col">
+      <div class="formula-area">
+        <div class="main-formula">
+          <button class="var-btn" style="border-color:var(--blue);color:var(--blue)" data-law="ohm" data-var="U" onclick="hl(this,'ohm','U')">U</button>
+          <span class="op">=</span>
+          <button class="var-btn" style="border-color:var(--green);color:var(--green)" data-law="ohm" data-var="R" onclick="hl(this,'ohm','R')">R</button>
+          <span class="op">×</span>
+          <button class="var-btn" style="border-color:var(--red);color:var(--red)" data-law="ohm" data-var="I" onclick="hl(this,'ohm','I')">I</button>
+        </div>
+        <div class="units-row">
+          <span class="badge" style="background:var(--blue-light);color:var(--blue-dark)">U — Volt (V)</span>
+          <span class="badge" style="background:var(--green-light);color:var(--green-dark)">R — Ohm (Ω)</span>
+          <span class="badge" style="background:var(--red-light);color:var(--red-dark)">I — Ampère (A)</span>
+        </div>
+        <div class="hint">Clique sur une variable pour l'isoler</div>
+        <div id="reveal-ohm" class="reveal-box" style="border-left-color:var(--blue)"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="tri-label">Triangle mnémotechnique — cache la variable cherchée</div>
+        <svg viewBox="0 0 170 135" width="170" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Triangle U R I">
+          <title>Triangle mnémotechnique U = R × I</title>
+          <polygon points="85,10 162,122 8,122" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.8"/>
+          <line x1="85" y1="10" x2="85" y2="122" stroke="#185FA5" stroke-width="1.2" stroke-dasharray="5,3"/>
+          <text x="85" y="56" text-anchor="middle" font-size="24" font-weight="600" font-family="Inter,sans-serif" fill="#0C447C">U</text>
+          <text x="38" y="116" text-anchor="middle" font-size="22" font-weight="600" font-family="Inter,sans-serif" fill="#27500A">R</text>
+          <text x="132" y="116" text-anchor="middle" font-size="22" font-weight="600" font-family="Inter,sans-serif" fill="#712B13">I</text>
+          <text x="85" y="133" text-anchor="middle" font-size="10" font-family="Inter,sans-serif" fill="#888">U en haut · R et I en bas</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOI DES PUISSANCES -->
+  <div class="card">
+    <div class="card-title"><i class="ti ti-flame" aria-hidden="true"></i> Loi des puissances</div>
+    <div class="two-col">
+      <div class="formula-area">
+        <div class="main-formula">
+          <button class="var-btn" style="border-color:var(--amber);color:var(--amber)" data-law="puiss" data-var="P" onclick="hl(this,'puiss','P')">P</button>
+          <span class="op">=</span>
+          <button class="var-btn" style="border-color:var(--blue);color:var(--blue)" data-law="puiss" data-var="U" onclick="hl(this,'puiss','U')">U</button>
+          <span class="op">×</span>
+          <button class="var-btn" style="border-color:var(--red);color:var(--red)" data-law="puiss" data-var="I" onclick="hl(this,'puiss','I')">I</button>
+        </div>
+        <div class="units-row">
+          <span class="badge" style="background:var(--amber-light);color:var(--amber-dark)">P — Watt (W)</span>
+          <span class="badge" style="background:var(--blue-light);color:var(--blue-dark)">U — Volt (V)</span>
+          <span class="badge" style="background:var(--red-light);color:var(--red-dark)">I — Ampère (A)</span>
+        </div>
+        <div class="hint">Clique sur une variable pour l'isoler</div>
+        <div id="reveal-puiss" class="reveal-box" style="border-left-color:var(--amber)"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="tri-label">Triangle mnémotechnique — cache la variable cherchée</div>
+        <svg viewBox="0 0 170 135" width="170" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Triangle P U I">
+          <title>Triangle mnémotechnique P = U × I</title>
+          <polygon points="85,10 162,122 8,122" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.8"/>
+          <line x1="85" y1="10" x2="85" y2="122" stroke="#854F0B" stroke-width="1.2" stroke-dasharray="5,3"/>
+          <text x="85" y="56" text-anchor="middle" font-size="24" font-weight="600" font-family="Inter,sans-serif" fill="#633806">P</text>
+          <text x="38" y="116" text-anchor="middle" font-size="22" font-weight="600" font-family="Inter,sans-serif" fill="#0C447C">U</text>
+          <text x="132" y="116" text-anchor="middle" font-size="22" font-weight="600" font-family="Inter,sans-serif" fill="#712B13">I</text>
+          <text x="85" y="133" text-anchor="middle" font-size="10" font-family="Inter,sans-serif" fill="#888">P en haut · U et I en bas</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOI DE POUILLET -->
+  <div class="card">
+    <div class="card-title"><i class="ti ti-cylinder" aria-hidden="true"></i> Loi de Pouillet (résistivité)</div>
+    <div class="two-col">
+      <div class="formula-area">
+        <div class="main-formula">
+          <button class="var-btn" style="border-color:var(--green);color:var(--green)" data-law="pouillet" data-var="R" onclick="hl(this,'pouillet','R')">R</button>
+          <span class="op">=</span>
+          <span class="frac">
+            <span style="display:flex;align-items:center;gap:4px">
+              <button class="var-btn" style="border-color:var(--purple);color:var(--purple);font-size:17px" data-law="pouillet" data-var="rho" onclick="hl(this,'pouillet','rho')">ρ</button>
+              <span class="op" style="font-size:16px">×</span>
+              <button class="var-btn" style="border-color:var(--red);color:var(--red)" data-law="pouillet" data-var="l" onclick="hl(this,'pouillet','l')">l</button>
+            </span>
+            <span class="frac-line"></span>
+            <button class="var-btn" style="border-color:var(--teal);color:var(--teal)" data-law="pouillet" data-var="S" onclick="hl(this,'pouillet','S')">S</button>
+          </span>
+        </div>
+        <div class="units-row">
+          <span class="badge" style="background:var(--green-light);color:var(--green-dark)">R — Ω</span>
+          <span class="badge" style="background:var(--purple-light);color:var(--purple-dark)">ρ — Ω·m</span>
+          <span class="badge" style="background:var(--red-light);color:var(--red-dark)">l — m</span>
+          <span class="badge" style="background:var(--teal-light);color:var(--teal-dark)">S — m²</span>
+        </div>
+        <div class="hint">Clique sur une variable pour l'isoler</div>
+        <div id="reveal-pouillet" class="reveal-box" style="border-left-color:var(--green)"></div>
+      </div>
+      <!-- Cylindre SVG -->
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="tri-label">Schéma du conducteur cylindrique</div>
+        <svg viewBox="0 0 190 120" width="190" height="120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cylindre conducteur avec longueur l, diamètre D et section S">
+          <title>Conducteur cylindrique — longueur l, section S = πD²/4</title>
+          <rect x="34" y="28" width="122" height="54" rx="3" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+          <ellipse cx="34" cy="55" rx="15" ry="27" fill="#9FE1CB" stroke="#0F6E56" stroke-width="1.5"/>
+          <ellipse cx="156" cy="55" rx="15" ry="27" fill="#9FE1CB" stroke="#0F6E56" stroke-width="1.5"/>
+          <!-- Longueur -->
+          <defs>
+            <marker id="a1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#993C1D"/></marker>
+            <marker id="a2" markerWidth="7" markerHeight="7" refX="1" refY="3.5" orient="auto-start-reverse"><path d="M0,0 L7,3.5 L0,7 Z" fill="#993C1D"/></marker>
+            <marker id="a3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0F6E56"/></marker>
+            <marker id="a4" markerWidth="7" markerHeight="7" refX="1" refY="3.5" orient="auto-start-reverse"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0F6E56"/></marker>
+          </defs>
+          <line x1="34" y1="96" x2="156" y2="96" stroke="#993C1D" stroke-width="1.5" marker-end="url(#a1)" marker-start="url(#a2)"/>
+          <text x="95" y="110" text-anchor="middle" font-size="12" font-weight="600" font-family="Inter,sans-serif" fill="#712B13">l (longueur)</text>
+          <!-- Diamètre -->
+          <line x1="163" y1="28" x2="163" y2="82" stroke="#0F6E56" stroke-width="1.5" marker-end="url(#a3)" marker-start="url(#a4)"/>
+          <text x="178" y="58" text-anchor="middle" font-size="12" font-weight="600" font-family="Inter,sans-serif" fill="#085041">D</text>
+          <!-- Rho et Section -->
+          <text x="95" y="52" text-anchor="middle" font-size="13" font-weight="600" font-family="Inter,sans-serif" fill="#3C3489">ρ</text>
+          <text x="22" y="20" text-anchor="middle" font-size="10" font-family="Inter,sans-serif" fill="#085041">S=πD²/4</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHUTE DE TENSION & RENDEMENT -->
+  <div class="card">
+    <div class="card-title"><i class="ti ti-topology-ring-3" aria-hidden="true"></i> Chute de tension &amp; Rendement</div>
+
+    <div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:.6rem">Schéma du circuit</div>
+    <div class="schema-wrap">
+      <svg viewBox="0 0 500 135" width="100%" style="max-width:500px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Circuit avec source Vd, résistance de ligne r et récepteur R">
+        <title>Circuit électrique — chute de tension</title>
+        <defs>
+          <marker id="iarr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#993C1D"/></marker>
+        </defs>
+        <!-- Source -->
+        <rect x="4" y="38" width="40" height="54" rx="6" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/>
+        <text x="24" y="62" text-anchor="middle" font-size="12" font-weight="600" font-family="Inter,sans-serif" fill="#0C447C">V</text>
+        <text x="24" y="75" text-anchor="middle" font-size="10" font-family="Inter,sans-serif" fill="#0C447C">d</text>
+        <text x="24" y="105" text-anchor="middle" font-size="10" font-family="Inter,sans-serif" fill="#185FA5">source</text>
+        <!-- Fil haut gauche -->
+        <line x1="44" y1="55" x2="110" y2="55" stroke="#444" stroke-width="1.8"/>
+        <!-- Flèche I -->
+        <line x1="56" y1="46" x2="98" y2="46" stroke="#993C1D" stroke-width="1.3" marker-end="url(#iarr)"/>
+        <text x="76" y="42" text-anchor="middle" font-size="11" font-weight="500" font-family="Inter,sans-serif" fill="#712B13">I →</text>
+        <!-- r_ligne -->
+        <rect x="110" y="40" width="90" height="30" rx="5" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.5"/>
+        <text x="155" y="57" text-anchor="middle" font-size="13" font-weight="600" font-family="Inter,sans-serif" fill="#633806">r</text>
+        <text x="164" y="61" text-anchor="middle" font-size="9" font-family="Inter,sans-serif" fill="#633806">ligne</text>
+        <text x="155" y="84" text-anchor="middle" font-size="10" font-family="Inter,sans-serif" fill="#854F0B">résistance ligne</text>
+        <!-- Fil milieu -->
+        <line x1="200" y1="55" x2="280" y2="55" stroke="#444" stroke-width="1.8"/>
+        <text x="240" y="46" text-anchor="middle" font-size="10" font-family="Inter,sans-serif" fill="#993C1D">↓ pertes</text>
+        <!-- R récepteur -->
+        <rect x="280" y="40" width="90" height="30" rx="5" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.5"/>
+        <text x="325" y="60" text-anchor="middle" font-size="16" font-weight="600" font-family="Inter,sans-serif" fill="#27500A">R</text>
+        <text x="325" y="84" text-anchor="middle" font-size="10" font-family="Inter,sans-serif" fill="#3B6D11">récepteur utile</text>
+        <!-- Fil haut droit -->
+        <line x1="370" y1="55" x2="460" y2="55" stroke="#444" stroke-width="1.8"/>
+        <!-- Retour bas -->
+        <line x1="460" y1="55" x2="460" y2="100" stroke="#444" stroke-width="1.8"/>
+        <line x1="460" y1="100" x2="44" y2="100" stroke="#444" stroke-width="1.8"/>
+        <line x1="44" y1="100" x2="44" y2="82" stroke="#444" stroke-width="1.8"/>
+        <!-- Accolade tension utile -->
+        <line x1="280" y1="115" x2="370" y2="115" stroke="#185FA5" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="325" y="127" text-anchor="middle" font-size="10" font-family="Inter,sans-serif" fill="#185FA5">U_R = V_d − r·I</text>
+      </svg>
+    </div>
+
+    <!-- Formules chute de tension -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem">
+      <div class="sub-card">
+        <div class="sub-label">Intensité dans le circuit</div>
+        <div style="font-size:18px;font-weight:600;color:var(--text)">
+          I = <span class="frac" style="font-size:16px;vertical-align:middle">
+            <span>V<sub>d</sub></span>
+            <span class="frac-line"></span>
+            <span style="font-size:13px">r<sub>l</sub> + R</span>
+          </span>
+        </div>
+      </div>
+      <div class="sub-card">
+        <div class="sub-label">Puissance perdue (Joule)</div>
+        <div style="font-size:18px;font-weight:600;color:var(--amber)">P<sub>ligne</sub> = r<sub>l</sub> × I²</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:.2rem">chaleur dissipée dans le câble</div>
+      </div>
+    </div>
+
+    <!-- Rendement -->
+    <div style="margin-top:1rem;padding:1rem;background:var(--surface2);border-radius:var(--radius-sm);border:1px solid var(--border)">
+      <div style="font-size:14px;font-weight:600;margin-bottom:.75rem;color:var(--text)">Rendement η (eta)</div>
+      <div class="main-formula" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">
+        <button class="var-btn" style="border-color:var(--purple);color:var(--purple);font-size:18px" data-law="rend" data-var="eta" onclick="hl(this,'rend','eta')">η</button>
+        <span class="op">=</span>
+        <span class="frac" style="font-size:15px">
+          <span style="color:var(--green);font-weight:600">P<sub>utile</sub></span>
+          <span class="frac-line"></span>
+          <button class="var-btn" style="border-color:var(--amber);color:var(--amber);font-size:14px" data-law="rend" data-var="Ptot" onclick="hl(this,'rend','Ptot')">P<sub>totale</sub></button>
+        </span>
+        <span class="op">=</span>
+        <span class="frac" style="font-size:14px">
+          <span style="color:var(--green);font-weight:600">P<sub>utile</sub></span>
+          <span class="frac-line"></span>
+          <span style="color:var(--text2)">P<sub>utile</sub> + P<sub>ligne</sub></span>
+        </span>
+        <span class="op">× 100 %</span>
+      </div>
+      <div id="reveal-rend" class="reveal-box" style="border-left-color:var(--purple);margin-top:.75rem"></div>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.75rem">
+        <span class="badge" style="background:var(--purple-light);color:var(--purple-dark)">η = 1 (100 %) → aucune perte</span>
+        <span class="badge" style="background:var(--red-light);color:var(--red-dark)">η &lt; 1 → pertes dans la ligne</span>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong style="font-weight:600">Lien clé :</strong> plus r<sub>ligne</sub> est grande (câble long ou de faible section), plus P<sub>ligne</sub> = r·I² est élevée et plus le rendement chute. C'est pourquoi on utilise des câbles de grande section pour les longues distances.
+    </div>
+  </div>
+
+  <footer>
+    Fiche réalisée avec Claude · Formules vérifiées · <a href="https://github.com" style="color:var(--blue)">GitHub</a>
+  </footer>
+</main>
+
+<script>
+const F = {
+  ohm: {
+    U: { f:"U = R × I", d:"Tension = résistance × intensité", c:"var(--blue)" },
+    R: { f:"R = U / I", d:"Résistance = tension ÷ intensité", c:"var(--green)" },
+    I: { f:"I = U / R", d:"Intensité = tension ÷ résistance", c:"var(--red)" }
+  },
+  puiss: {
+    P: { f:"P = U × I", d:"Puissance = tension × intensité", c:"var(--amber)" },
+    U: { f:"U = P / I", d:"Tension = puissance ÷ intensité", c:"var(--blue)" },
+    I: { f:"I = P / U", d:"Intensité = puissance ÷ tension", c:"var(--red)" }
+  },
+  pouillet: {
+    R:   { f:"R = ρ × l / S", d:"Résistance selon le matériau, la longueur et la section", c:"var(--green)" },
+    rho: { f:"ρ = R × S / l", d:"Résistivité = propriété intrinsèque du conducteur", c:"var(--purple)" },
+    l:   { f:"l = R × S / ρ", d:"Longueur = résistance × section ÷ résistivité", c:"var(--red)" },
+    S:   { f:"S = ρ × l / R", d:"Section = résistivité × longueur ÷ résistance", c:"var(--teal)" }
+  },
+  rend: {
+    eta:  { f:"η = P_utile / P_totale × 100", d:"Le rendement exprime le % de puissance effectivement utilisée", c:"var(--purple)" },
+    Ptot: { f:"P_totale = P_utile / η",        d:"Puissance totale absorbée = P_utile + pertes dans la ligne",   c:"var(--amber)" }
+  }
+};
+const st = {};
+function hl(btn, law, v) {
+  const box = document.getElementById('reveal-' + law);
+  const all = document.querySelectorAll('[data-law="' + law + '"]');
+  if (st[law] === v) {
+    st[law] = null;
+    box.classList.remove('visible');
+    all.forEach(b => b.classList.remove('active'));
+    return;
+  }
+  st[law] = v;
+  all.forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const f = F[law][v];
+  box.style.borderLeftColor = f.c;
+  box.innerHTML =
+    '<div class="reveal-label">Formule isolée :</div>' +
+    '<div class="reveal-formula" style="color:' + f.c + '">' + f.f + '</div>' +
+    '<div class="reveal-label">' + f.d + '</div>';
+  box.classList.add('visible');
+}
+</script>
+</body>
+</html>
